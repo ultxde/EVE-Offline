@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Эхо Пустоты</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#02040a;color:#d8e6f4;font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#cv{position:fixed;inset:0;touch-action:none}
+.hide{display:none!important}
+button{font:inherit;color:#e6f0fa;background:rgba(30,50,75,.85);border:1px solid rgba(120,170,220,.35);border-radius:6px;padding:7px 10px;min-height:34px;cursor:pointer}
+button:active{background:rgba(70,110,150,.95)}
+button.hi{background:rgba(40,95,140,.9);border-color:rgba(140,200,255,.6)}
+small{color:#9ab0c6}
+.dim{color:#8aa0b6}
+#top{position:fixed;top:0;left:0;right:0;height:30px;display:flex;align-items:center;gap:10px;padding:0 8px;background:linear-gradient(rgba(4,8,14,.85),rgba(4,8,14,0));pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}
+#sysN{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30%}
+#cr{color:#f5d442;white-space:nowrap}#cg{color:#9ab0c6;white-space:nowrap;font-size:12px}
+#top .sp{flex:1}
+#top button{min-height:26px;padding:3px 9px;font-size:12px}
+#ov{position:fixed;left:6px;top:34px;width:210px;max-height:calc(100% - 120px);display:flex;flex-direction:column;background:rgba(5,10,18,.78);border:1px solid rgba(120,170,220,.25);border-radius:6px;z-index:4}
+#ovTabs{display:flex;border-bottom:1px solid rgba(120,170,220,.2)}
+#ovTabs b{flex:1;text-align:center;padding:6px 0;font-weight:500;font-size:11px;color:#8aa0b6;cursor:pointer}
+#ovTabs b.on{color:#fff;background:rgba(60,100,140,.4)}
+#ovList{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ovr{display:flex;gap:6px;align-items:center;padding:6px 7px;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;cursor:pointer}
+.ovr i{font-style:normal;width:12px;text-align:center}.ovr span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ovr em{font-style:normal;color:#9ab0c6;font-size:11px}
+.ovr.sel{background:rgba(80,130,180,.35)}.ovr.lk span{color:#ffb040}
+#sel{position:fixed;right:6px;top:34px;width:270px;background:rgba(5,10,18,.8);border:1px solid rgba(120,170,220,.28);border-radius:6px;padding:7px;z-index:4}
+#selN{font-size:12px;margin-bottom:6px}#selN em{font-style:normal;color:#9fd4ff;float:right}
+#selB{display:flex;flex-wrap:wrap;gap:4px}#selB button{padding:5px 8px;min-height:30px;font-size:12px}
+#mods{position:fixed;right:6px;bottom:6px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;z-index:4}
+.mrow{display:flex;gap:5px}
+.mod{width:46px;height:46px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;background:rgba(20,35,55,.9);border:2px solid rgba(120,170,220,.4)}
+.mod small{font-size:8px;font-weight:400}
+.mod.on{border-color:#7dffa0;box-shadow:0 0 8px rgba(125,255,160,.5)}
+.mod.pas{width:34px;height:34px;opacity:.55;border-style:dashed;font-size:9px}
+.rig .rigm{font-size:8px;padding:2px 4px;border:1px solid rgba(120,170,220,.3);border-radius:3px;color:#8aa0b6;background:rgba(10,20,30,.7)}
+#lb{position:fixed;left:6px;bottom:6px;display:flex;gap:5px;z-index:4;flex-wrap:wrap;max-width:240px}
+#lb button{min-width:40px;min-height:40px;font-size:13px}
+#btnFire{background:rgba(120,40,30,.9);border-color:rgba(255,120,90,.6)}
+.panel{position:fixed;inset:0;background:#03060c;z-index:10;display:flex;flex-direction:column}
+.ph{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid rgba(120,170,220,.25)}
+.ph h2{margin:0;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#station{top:30px}
+#stTabs{display:flex;gap:2px;padding:0 6px;border-bottom:1px solid rgba(120,170,220,.2);overflow-x:auto}
+#stTabs b{padding:8px 10px;font-weight:500;color:#8aa0b6;white-space:nowrap;cursor:pointer}
+#stTabs b.on{color:#fff;border-bottom:2px solid #5aa0e8}
+#stC{flex:1;display:flex;gap:8px;padding:6px;overflow:hidden;min-height:0}
+.mlist{flex:1.1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:0}
+.mdet{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(15,25,40,.6);border-radius:6px;padding:8px;min-width:0}
+.mdet.wide{flex:1}
+.mdet h3,.mlist h3{margin:2px 0 6px;font-size:14px}
+.mcat{font-size:11px;color:#f5d442;padding:8px 4px 3px;text-transform:uppercase;letter-spacing:.05em}
+.mrow2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer}
+.mrow2 span{flex:1;min-width:0}.mrow2 em{font-style:normal;color:#cfe0f0}.mrow2 small{width:100%;font-size:10px}
+.mrow2.sel{background:rgba(70,120,170,.35)}
+.brow{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.spark{width:100%;height:60px;border-radius:4px}
+.reg{font-size:11px;color:#b0c4d8;margin-top:6px}
+.bar{position:relative;height:16px;background:rgba(255,255,255,.08);border-radius:3px;margin:4px 0;overflow:hidden}
+.bar span{position:absolute;left:0;top:0;bottom:0}.bar b{position:relative;font-size:10px;padding-left:5px;font-weight:500}
+table.stt{border-collapse:collapse;font-size:12px;width:100%}table.stt td{padding:2px 4px;border-bottom:1px solid rgba(255,255,255,.05)}table.stt td:first-child{color:#8aa0b6}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center}
+#modal>div{background:#0b1522;border:1px solid rgba(120,170,220,.35);border-radius:8px;padding:12px;max-width:min(560px,94vw);max-height:90vh;overflow-y:auto}
+#modalC h3{margin:4px 0 6px}#modalC p{margin:5px 0}
+#modalB{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.news p{margin:3px 0;font-size:12px}
+#mapCv{touch-action:manipulation}
+#mapInfo{height:30px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mapInfo{padding:6px 10px;font-size:12px;border-top:1px solid rgba(120,170,220,.2)}
+#scan>div.box{flex:1;overflow-y:auto;padding:8px}
+#start{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 30%,#0e2440,#02040a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;overflow-y:auto}
+#start h1{margin:0;font-size:32px;letter-spacing:.2em;color:#e8f2ff;text-shadow:0 0 18px rgba(90,160,232,.6)}
+#start .sub{color:#8aa0b6;margin:2px 0 10px;text-align:center}
+#facs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fac{width:min(250px,31vw);background:rgba(10,20,35,.85);border:1px solid rgba(120,170,220,.3);border-radius:8px;padding:8px;text-align:center;cursor:pointer}
+.fac:active{border-color:#fff}
+.fac canvas{width:72px;height:72px;display:block;margin:0 auto 4px}.fac p{font-size:11px;margin:4px 0;color:#b0c4d8}.fac b{font-size:14px}
+#cont{margin-top:10px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top">
+  <div id="sysN"></div><div id="cr"></div><div id="cg"></div><div class="sp"></div>
+  <button id="btnOv">Обзор</button><button id="btnScan">Скан</button><button id="btnMap">Карта</button><button id="btnMenu">☰</button>
+</div>
+<div id="ov"><div id="ovTabs"><b data-f="all" class="on">Все</b><b data-f="ship">Бой</b><b data-f="nav">Навиг.</b><b data-f="roid">Руда</b></div><div id="ovList"></div></div>
+<div id="sel" class="hide"><div id="selN"></div><div id="selB"></div></div>
+<div id="mods"></div>
+<div id="lb"><button id="zIn">+</button><button id="zOut">−</button><button id="btnFire">Огонь</button></div>
+
+<div id="station" class="panel hide">
+  <div class="ph"><h2 id="stN"></h2><button id="undock" class="hi">Вылет</button></div>
+  <div id="stTabs"><b data-t="market">Рынок</b><b data-t="ships">Корабли</b><b data-t="fit">Фиттинг</b><b data-t="hangar">Ангар</b><b data-t="ind">Производство</b><b data-t="repair">Ремонт</b><b data-t="news">Новости</b></div>
+  <div id="stC"></div>
+</div>
+<div id="map" class="panel hide">
+  <div class="ph"><h2>Карта региона</h2><button id="mapRoute" class="hi">Маршрут</button><button id="mapAuto">Автопилот</button><button id="mapClr">Сброс</button><button id="mapX">✕</button></div>
+  <canvas id="mapCv"></canvas><div id="mapInfo"></div>
+</div>
+<div id="scan" class="panel hide">
+  <div class="ph"><h2>Сканер сигнатур</h2><span id="scanS" class="dim"></span><button id="scanGo" class="hi">Скан</button><button id="scanX">✕</button></div>
+  <div class="box" id="scanL"></div>
+</div>
+<div id="modal" class="hide"><div><div id="modalC"></div><div id="modalB"></div></div></div>
+<div id="start" class="hide">
+  <h1>ЭХО ПУСТОТЫ</h1>
+  <div class="sub">Одиночная космическая песочница. Выберите, за кого начнёте.</div>
+  <div id="facs"></div>
+  <button id="cont" class="hi hide">Продолжить сохранённую игру</button>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/world.js"></script>
+<script src="js/eco.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+<script src="js/view.js"></script>
+<script src="js/ui.js"></script>
+<script>
+(function () {
+  const E = EO, G = E.G;
+  E.V.init(); E.UI.init(); E.UI.start();
+  let last = performance.now(), fastAcc = 0;
+  function frame(now) {
+    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    try {
+      G.step(dt);
+      E.V.draw();
+      fastAcc += dt; if (fastAcc > 0.1) { fastAcc = 0; E.UI.fast(); }
+    } catch (e) { console.error(e); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(); });
+})();
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
